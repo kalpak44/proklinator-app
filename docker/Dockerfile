@@ -22,14 +22,18 @@ FROM nginx:1.31-alpine
 # Highs (CVE-2023-52356, CVE-2026-4775) no Alpine build fixes yet, and curl drags
 # in libcurl and nghttp2-libs. Delete the modules and curl so those packages never
 # ship; `apk upgrade` first still picks up every fixable package the base lags on.
-# pcre2 and zlib are named explicitly because the base's package index is not re-read
-# while the `apk upgrade` layer is served from the build cache: nginx:1.31-alpine still
-# carries pcre2 10.48-r0 and zlib 1.3.2-r0, while Alpine has published the fixes for
-# CVE-2026-103111 (10.49-r0) and CVE-2026-85091 (1.3.2-r1). The floors also fail the
-# build rather than silently shipping the vulnerable build if a fixed version ever
-# stops being available.
+# pcre2, zlib, the OpenSSL libraries and busybox are named explicitly because the base's
+# package index is not re-read while the `apk upgrade` layer is served from the build
+# cache: nginx:1.31-alpine still carries pcre2 10.48-r0, zlib 1.3.2-r0, libcrypto3 and
+# libssl3 3.5.9-r1 and busybox 1.37.0-r31, while Alpine has published the fixes for
+# CVE-2026-103111 (10.49-r0), CVE-2026-85091 (1.3.2-r1), CVE-2026-107493 and
+# CVE-2026-124709 (3.5.9-r2), CVE-2026-107494, CVE-2026-121482 and CVE-2026-84786
+# (3.5.10-r0) and CVE-2026-140044 (1.37.0-r32). The floors also fail the build rather
+# than silently shipping the vulnerable build if a fixed version ever stops being
+# available.
 RUN apk upgrade --no-cache \
  && apk add --no-cache "pcre2>=10.49-r0" "zlib>=1.3.2-r1" \
+          "libcrypto3>=3.5.10-r0" "libssl3>=3.5.10-r0" "busybox>=1.37.0-r32" \
  && apk del nginx-module-acme nginx-module-geoip nginx-module-image-filter \
           nginx-module-njs nginx-module-xslt curl
 
